@@ -11,6 +11,9 @@ This document records security exceptions and accepted risks for the YouTrack de
 **Decision Authority:** José Chumbo (Owner: a2i5giv)
 **Review Date:** 2027-04-27 (annual review)
 
+**Recurrence log:**
+- 2026-07-22 — Re-flagged by Inspector as finding `6490f9df-1af5-4675-ba96-7c4fd6170424` on YouTrack image `2026.1.13162` (ECR digest `c4800a…`). Confirmed **still no vendor fix**. YouTrack upgraded `2026.1.13162 → 2026.2.17765` (for other bundled-lib CVEs) and the old digest deleted, which clears finding `6490f9df`; however spring-web is expected to **reappear on the new digest `052b6f…`** since JetBrains' position is unchanged. This exception carries forward to the new image. Compensating controls unchanged (network isolation, no public IP, SSM-only, IMDSv2, auth-required, no downstream proxy).
+
 #### Vulnerability Overview
 
 - **CVE ID:** CVE-2016-1000027
