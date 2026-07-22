@@ -108,17 +108,17 @@ The script handles the entire workflow automatically:
 aws cloudformation describe-stacks --stack-name YouTrackStack --region eu-west-1 --query 'Stacks[0].Outputs'
 
 # Check instance state
-aws ec2 describe-instances --instance-ids i-07f47d6f9108e5bb6 --region eu-west-1 \
+aws ec2 describe-instances --instance-ids i-00fd78a3bb460e886 --region eu-west-1 \
   --query 'Reservations[0].Instances[0].State.Name'
 
 # Start instance manually if needed
-aws ec2 start-instances --instance-ids i-07f47d6f9108e5bb6 --region eu-west-1
+aws ec2 start-instances --instance-ids i-00fd78a3bb460e886 --region eu-west-1
 
 # Connect via SSM Session Manager
-aws ssm start-session --target i-07f47d6f9108e5bb6 --region eu-west-1
+aws ssm start-session --target i-00fd78a3bb460e886 --region eu-west-1
 
 # Port forwarding to access YouTrack UI (use different local port if 8080 busy)
-aws ssm start-session --target i-07f47d6f9108e5bb6 --region eu-west-1 \
+aws ssm start-session --target i-00fd78a3bb460e886 --region eu-west-1 \
   --document-name AWS-StartPortForwardingSession \
   --parameters '{"portNumber":["8080"],"localPortNumber":["8484"]}'
 ```
@@ -151,7 +151,7 @@ The infrastructure follows the One.Cloud account-setup pattern with compliant bo
 
 **3. YouTrackStack** (`lib/youtrack-stack.ts`)
 - EC2 t3.medium instance (4GB RAM required - t3.small causes OOM)
-- Amazon Linux 2 from image factory (ami-0b434d403262ef6c7)
+- Amazon Linux 2023 from image factory (ami-085f5805b5747d769) — migrated from AL2 (EOL 2026-06-30) on 2026-07-21
 - Docker container running YouTrack from ECR
 - Separate 50GB gp3 EBS data volume mounted at `/var/youtrack-data`
 - Volume tagged `Backup: weekly-dlm` for automated snapshots
@@ -217,10 +217,10 @@ The backup schedule at 06:30 UTC is a safety net — `StartInstances` is idempot
 **Manual Override:**
 ```bash
 # Start instance manually if needed outside business hours
-aws ec2 start-instances --instance-ids i-0535d4cb73b266680 --region eu-west-1
+aws ec2 start-instances --instance-ids i-00fd78a3bb460e886 --region eu-west-1
 
 # Stop instance manually
-aws ec2 stop-instances --instance-ids i-0535d4cb73b266680 --region eu-west-1
+aws ec2 stop-instances --instance-ids i-00fd78a3bb460e886 --region eu-west-1
 ```
 
 ### EBS Snapshot Backups
@@ -468,14 +468,15 @@ All One.Cloud compliance findings have been resolved by adopting the account-set
 
 **Compliance Note:** GitHub is used as the source code provider to comply with One.Cloud regulations. CodeCommit is not permitted for source code storage.
 
-**Instance Details** (as of 2026-04-30):
+**Instance Details** (as of 2026-07-21, after AL2023 rebuild):
 - Stack: YouTrackStack
-- Instance ID: i-07f47d6f9108e5bb6
-- Private IP: 192.168.155.2
-- Access URL: http://192.168.155.2:8080 (via SSM port forwarding)
+- Instance ID: i-00fd78a3bb460e886
+- Private IP: 192.168.149.120
+- Access URL: http://192.168.149.120:8080 (via SSM port forwarding)
 - VPC ID: vpc-05b5078f709cfc904
 - Region: eu-west-1
 - Account: 640664844884
+- AWS CLI Profile: `smart-factory` (assumes `vws-developer-role`; use `--profile smart-factory` for all AWS commands)
 
 **Security Configuration:**
 - IMDSv2: Enforced (requireImdsv2: true)

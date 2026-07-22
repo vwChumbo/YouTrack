@@ -2,12 +2,12 @@
   "rules": [
     {
       "rulePriority": 1,
-      "description": "Keep last 3 tagged images",
+      "description": "Keep last 5 tagged images (version + latest) - protects the running :latest from expiry",
       "selection": {
         "tagStatus": "tagged",
-        "tagPrefixList": ["2026"],
+        "tagPrefixList": ["2026", "latest"],
         "countType": "imageCountMoreThan",
-        "countNumber": 3
+        "countNumber": 5
       },
       "action": {
         "type": "expire"

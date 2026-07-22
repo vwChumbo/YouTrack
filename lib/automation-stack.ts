@@ -43,6 +43,22 @@ export class AutomationStack extends cdk.Stack {
       },
     }));
 
+    // KMS permissions required for EC2 to create grants when starting instances
+    // with encrypted EBS volumes. Without these, scheduler can call StartInstances
+    // but EC2 service cannot decrypt the volumes.
+    startRole.addToPolicy(new iam.PolicyStatement({
+      actions: [
+        'kms:CreateGrant',
+        'kms:Decrypt',
+        'kms:DescribeKey',
+        'kms:GenerateDataKeyWithoutPlaintext',
+        'kms:ReEncrypt*',
+      ],
+      resources: [
+        `arn:aws:kms:${this.region}:${this.account}:key/200688f6-a9eb-4c64-a0d7-940b143496cd`,
+      ],
+    }));
+
     // IAM role for Stop Schedule
     const stopRole = new iam.Role(this, 'YouTrackStopRole', {
       assumedBy: new iam.ServicePrincipal('scheduler.amazonaws.com'),

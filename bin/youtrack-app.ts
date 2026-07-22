@@ -33,6 +33,6 @@ const youtrackStack = new YouTrackStack(app, 'YouTrackStack', {
 const automationStack = new AutomationStack(app, 'AutomationStack', {
   stackName: 'AutomationStack',
   env: { account, region: 'eu-west-1' },
-  instanceId: 'i-07f47d6f9108e5bb6',  // Updated 2026-04-29 after fresh deployment
+  instanceId: 'i-00fd78a3bb460e886',  // Updated 2026-07-21 after AL2023 rebuild (EOL finding 7030a22b)
 });
 automationStack.addDependency(youtrackStack);
