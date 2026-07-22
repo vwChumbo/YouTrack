@@ -7,3 +7,6 @@ node_modules
 .cdk.staging
 cdk.out
 docs/onecloud/
+
+# Claude Code transient worktree checkouts
+.claude/worktrees/
