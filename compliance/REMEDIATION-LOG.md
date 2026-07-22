@@ -101,8 +101,7 @@ Type: cloudwatch-log-group-encrypted-with-aws-managed-kms-key
 
 **CMK / key used:** `200688f6-a9eb-4c64-a0d7-940b143496cd` (customer-managed, alias `alias/app-prod-key`, APP_PROD). Already used by all 6 YouTrack log groups → key policy proven to allow CloudWatch Logs.
 
-**Access note:** AWS profile `smart-factory` (assumes `vws-developer-role`) — has `logs:AssociateKmsKey` + `logs:PutRetentionPolicy`. See `../ACCESS-REQUIREMENTS.md`.
-
+**Access note:** AWS profile `smart-factory` (assumes `vws-developer-role`) — has `logs:AssociateKmsKey` + `logs:PutRetentionPolicy`.
 ### Findings resolved with this pattern
 
 | Finding id | Resource | Description | Date solved |
@@ -148,8 +147,7 @@ Type: cloudwatch-log-group-without-retention
 
 **CMK / key used:** n/a (retention only).
 
-**Access note:** AWS profile `smart-factory` (`vws-developer-role`) — has `logs:PutRetentionPolicy`. See `../ACCESS-REQUIREMENTS.md`.
-
+**Access note:** AWS profile `smart-factory` (`vws-developer-role`) — has `logs:PutRetentionPolicy`.
 ### Findings resolved with this pattern
 
 | Finding id | Resource | Description | Date solved |
@@ -202,8 +200,7 @@ Type: securityhub-inspector-unused-image-cve-2026-42581
 
 **CMK / key used:** n/a for the image (ECR is AES-256, AWS-managed, immutable). Data volume + snapshots use CMK `200688f6` (APP_PROD).
 
-**Access note:** AWS profile `smart-factory` (`vws-developer-role`) — ECR read/write, SSM run-command/port-forward. Local Docker Desktop + Docker Hub reach required for the pull/push (instance itself can't reach Docker Hub — Zscaler/private-isolated). See `../ACCESS-REQUIREMENTS.md`.
-
+**Access note:** AWS profile `smart-factory` (`vws-developer-role`) — ECR read/write, SSM run-command/port-forward. Local Docker Desktop + Docker Hub reach required for the pull/push (instance itself can't reach Docker Hub — Zscaler/private-isolated).
 ### Findings resolved with this pattern
 
 | Finding id | Resource | Description | Date solved |
