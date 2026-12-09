@@ -73,6 +73,10 @@ cdk destroy YouTrackStack
 # These stacks provide account-level infrastructure (KMS keys, CDK bootstrap)
 ```
 
+## Meeting Transcription
+
+`TranscriptionStack` (`lib/transcription-stack.ts`) is only a KMS-encrypted scratch bucket (7-day expiry); the work happens in the `transcribe-meeting` skill (`skills/transcribe-meeting/`, installed by copying to `~/.claude-growup/skills/transcribe-meeting/`). It extracts audio + frames locally with ffmpeg, runs Amazon Transcribe (speaker labels, pt-PT/en-US auto-detect), writes `transcript.md` next to the recording and deletes its S3 objects and job. Design: `docs/superpowers/specs/2026-12-09-transcription-pipeline-design.md`.
+
 ## YouTrack Image Management
 
 ### Upgrading YouTrack
@@ -476,7 +480,7 @@ All One.Cloud compliance findings have been resolved by adopting the account-set
 - VPC ID: vpc-05b5078f709cfc904
 - Region: eu-west-1
 - Account: 640664844884
-- AWS CLI Profile: `smart-factory` (assumes `vws-developer-role`; use `--profile smart-factory` for all AWS commands)
+- AWS CLI Profile: `smartfactory` (written by the onecloud-aws-credentials skill, alias `smartfactory`; use `--profile smartfactory` for all AWS commands. The older `smart-factory` profile is no longer refreshed)
 
 **Security Configuration:**
 - IMDSv2: Enforced (requireImdsv2: true)
