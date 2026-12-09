@@ -34,10 +34,9 @@ $ff "$MKV" -vn -ac 1 -ar 16000 -c:a flac "$OUT/audio.flac" &
 AUDIO=$!
 $ff "$MKV" -an -vf "fps=1/10,scale=1280:-2" -q:v 3 "$OUT/frames/%04d.jpg" &
 FRAMES=$!
-wait $AUDIO || fail "ffmpeg audio extraction failed"
-log "audio extracted ($(du -h "$OUT/audio.flac" | cut -f1))"
 
 cleanup() {
+  kill "$FRAMES" 2>/dev/null || true  # no-op once frames finished
   aws s3 rm "s3://$BUCKET/in/$NAME.flac" >/dev/null 2>&1 || true
   aws s3 rm "s3://$BUCKET/out/$NAME.json" >/dev/null 2>&1 || true
   # Transcribe drops this 0-byte probe when it checks write access to the output prefix.
@@ -45,6 +44,9 @@ cleanup() {
   aws transcribe delete-transcription-job --transcription-job-name "$NAME" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
+
+wait $AUDIO || fail "ffmpeg audio extraction failed"
+log "audio extracted ($(du -h "$OUT/audio.flac" | cut -f1))"
 
 aws s3 cp "$OUT/audio.flac" "s3://$BUCKET/in/$NAME.flac" --only-show-errors
 log "uploaded"
@@ -71,7 +73,9 @@ done
 log "transcription completed"
 
 aws s3 cp "s3://$BUCKET/out/$NAME.json" "$OUT/transcribe.json" --only-show-errors
-wait $FRAMES || fail "ffmpeg frame extraction failed"
+# Frames are a nice-to-have: a failure here must not throw away a paid-for transcript.
+wait $FRAMES || log "WARNING: ffmpeg frame extraction failed"
 log "frames: $(ls "$OUT/frames" | wc -l)"
-log "$(python -I "$(dirname "$0")/merge.py" "$OUT/transcribe.json" "$OUT/transcript.md" "Transcript, $(basename "$MKV")")"
+SUMMARY=$(python -I "$(dirname "$0")/merge.py" "$OUT/transcribe.json" "$OUT/transcript.md" "Transcript, $(basename "$MKV")")
+log "$SUMMARY"
 log "DONE $OUT/transcript.md"
