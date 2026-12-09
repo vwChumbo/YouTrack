@@ -4,6 +4,7 @@ import { KeyStack } from '@vwg-community/vws-cdk';
 import { BootstrapStack } from '../lib/stacks/bootstrap-stack';
 import { YouTrackStack } from '../lib/youtrack-stack';
 import { AutomationStack } from '../lib/automation-stack';
+import { TranscriptionStack } from '../lib/transcription-stack';
 
 const app = new cdk.App();
 
@@ -36,3 +37,9 @@ const automationStack = new AutomationStack(app, 'AutomationStack', {
   instanceId: 'i-00fd78a3bb460e886',  // Updated 2026-07-21 after AL2023 rebuild (EOL finding 7030a22b)
 });
 automationStack.addDependency(youtrackStack);
+
+// Scratch bucket for the transcribe-meeting skill (independent of YouTrack)
+new TranscriptionStack(app, 'TranscriptionStack', {
+  stackName: 'TranscriptionStack',
+  env: { account, region: 'eu-west-1' },
+});
